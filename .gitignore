@@ -2,6 +2,10 @@ secrets/secrets-decrypted.yaml
 home/secrets/secrets-decrypted.yaml
 *-decrypted.*
 
+# In-tree nix build output symlinks (nix build default)
+result
+result-*
+
 /tmp/lab_traffic.flows
 *.flows
 .claude
