@@ -31,8 +31,7 @@
     ../modules/desktop.nix # Niri, Noctalia Greeter, portals, xkb
     ../modules/browser-deps.nix # Chromium / Puppeteer deps
 
-    # Sandbox / compat
-    ../modules/sandboxing.nix # Firejail wrapped binaries
+    # Compat
     ../modules/nix-ld.nix # Non-NixOS binaries
 
     # Services

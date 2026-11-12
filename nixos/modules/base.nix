@@ -25,7 +25,7 @@
         pythonPackageOverrides = _: pyPrev: {
           # Valkey (python client): test_bgsave races against itself — fires a
           # second BGSAVE before the first completes on busy builders.
-          # Transitive dep of onionshare-cli → firejail-wrapped-binaries.
+          # Transitive dep of onionshare-cli.
           valkey = pyPrev.valkey.overridePythonAttrs (_: {
             doCheck = false;
           });
