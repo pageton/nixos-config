@@ -14,7 +14,9 @@ in
       alsa.enable = true;
       alsa.support32Bit = true;
       pulse.enable = true;
-      jack.enable = true;
+      # JACK: services.pipewire.jack.enable is deprecated (global LD_LIBRARY_PATH
+      # impurity). The pw-jack wrapper from pkgs.pipewire.jack is added to
+      # environment.systemPackages below instead.
 
       extraConfig.pipewire = {
         # Increase buffer size to reduce audio stuttering in Electron apps (pear-desktop).
@@ -64,5 +66,8 @@ in
     };
   };
 
-  environment.systemPackages = [ pkgs.rnnoise-plugin ];
+  environment.systemPackages = [
+    pkgs.rnnoise-plugin
+    pkgs.pipewire.jack # pw-jack wrapper for running JACK clients against PipeWire
+  ];
 }
