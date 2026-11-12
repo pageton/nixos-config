@@ -82,7 +82,7 @@
       librsvg # SVG rendering
       harfbuzz # Text shaping
       graphite2 # Smart font rendering
-      pcre # Regular expressions
+      pcre2 # Regular expressions (PCRE1 was removed from nixpkgs: end of life)
       gmp # Arbitrary precision arithmetic
       libtasn1 # ASN.1 library
       libunistring # Unicode string library
