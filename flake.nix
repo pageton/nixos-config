@@ -4,6 +4,14 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.05";
+    # TEMPORARY: brave was dropped from nixos-unstable 2026-11-03 (no
+    # committer among its maintainers to unblock security updates) and
+    # re-added 2026-11-07 (nixpkgs PR #584534, backported to 26.05 as
+    # #584546). The re-add has not reached the nixos-unstable channel
+    # branch yet, so bridge the re-added package from nixos-26.05.
+    # Remove this input and the brave overlay below once nixpkgs.brave
+    # evaluates again on unstable.
+    nixpkgs-brave.url = "github:NixOS/nixpkgs/nixos-26.05";
     home-manager = {
       url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -130,6 +138,22 @@
               inputs.niri.inputs.nixpkgs.legacyPackages.${_final.stdenv.hostPlatform.system}.libdisplay-info_0_2;
           })
           inputs.niri.overlays.niri
+          # TEMPORARY brave bridge — see the nixpkgs-brave input note.
+          (_final: prev: {
+            brave = inputs.nixpkgs-brave.legacyPackages.${_final.stdenv.hostPlatform.system}.brave;
+          })
+          # TEMPORARY mitmproxy test fix — unstable's mitmproxy 12.3.0 fails its
+          # pytest check on python 3.14: CPython's ssl module rejects chains
+          # signed by the compromised eMudhra intermediates (CVE-2026-115557,
+          # python/cpython#160040), so test_emudhra cannot pass. nixpkgs master
+          # fixed this via mitmproxy 12.3.1 + an upstream test patch
+          # (nixpkgs commit bumping to 12.3.1); once nixos-unstable ships
+          # >= 12.3.1, remove this overlay.
+          (_final: prev: {
+            mitmproxy = prev.mitmproxy.overridePythonAttrs (old: {
+              disabledTests = (old.disabledTests or [ ]) ++ [ "test_emudhra" ];
+            });
+          })
           (
             final: prev:
             let
@@ -179,14 +203,6 @@
               # upstream/nixpkgs ships the test fix.
               cloudflared = prev.cloudflared.overrideAttrs (_: {
                 doCheck = false;
-              });
-              # typescript-language-server 6.0.2: fetchPnpmDeps content changed
-              # after the 6.0.2 bump, so nixpkgs' pinned hash is stale and the
-              # FOD fails on fresh builds (hash mismatch). Upstream fix:
-              # nixpkgs ac7b1aaed "typescript-language-server: fix pnpm hash".
-              # Remove once nixos-unstable absorbs it.
-              typescript-language-server = prev.typescript-language-server.overrideAttrs (old: {
-                pnpmDeps = old.pnpmDeps.override { hash = "sha256-xR/EF60lVBsITKgH7wCM2wHM46PFQevD51KfCENSUH4="; };
               });
               python3 = prev.python3.override { packageOverrides = pythonPackageOverrides; };
               python3Packages = final.python3.pkgs;
