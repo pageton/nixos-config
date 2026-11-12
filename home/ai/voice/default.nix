@@ -81,13 +81,15 @@ let
       *) printf '%s' "$transcription" ;;
     esac
   '';
-  # Keep the recording label opaque when the mic is quiet; upstream dims the
-  # whole card, making application text show through the status message.
+  # Keep the recording card fully opaque; upstream dims it between words
+  # (VAD-driven opacity), making application text show through the status
+  # message. Pattern tracks upstream voxtype 1.2.1's OsdSurface.qml; bump it
+  # when llm-agents updates voxtype again.
   voxtypeQml = pkgs.runCommand "voxtype-quickshell" { } ''
     cp -r ${aiPackages.voxtype.src}/quickshell "$out"
     chmod u+w "$out/OsdSurface.qml"
     substituteInPlace "$out/OsdSurface.qml" \
-      --replace-fail '? 0.78 : 1.0' '? 1.0 : 1.0'
+      --replace-fail '? 0.78 + 0.22 * recipeRenderer.voiceActivity : 1.0' '? 1.0 : 1.0'
   '';
   voxtypeDaemon = pkgs.writeShellScript "voxtype-daemon" ''
     export PATH=${pkgs.quickshell}/bin:"$PATH"
