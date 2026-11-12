@@ -18,7 +18,12 @@ with pkgs;
 with pkgsStable;
 [
   # === Integrated Development Environments ===
-  vscode-fhs # Visual Studio Code editor (FHS wrapper for extension compatibility)
+  # TEMPORARY unstable pin: stable 26.05's vscode 1.144.0 backport still
+  # lacks the @vscode/ripgrep-universal packaging fix (its patchPhase rm's a
+  # path 1.144.0 no longer ships and fails the build), while unstable ships
+  # the fixed expression. Resolve explicitly from `pkgs` — the inner
+  # `with pkgsStable` would otherwise win. Revert once 26.05 carries the fix.
+  pkgs.vscode-fhs # Visual Studio Code editor (FHS wrapper for extension compatibility)
   zedNvidiaXwayland # Zed editor, forced away from unstable NVIDIA Wayland path
   sqlitebrowser # SQLite database browser GUI
 
