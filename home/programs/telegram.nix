@@ -7,9 +7,9 @@
 # No source build. The tarball's binary comes in two shapes depending on how
 # the fork was cut:
 #
-# - Mostly-static (up to 7.2.x): Qt, tgcalls, lib_ui, ffmpeg baked in; only
-#   dlopen'd runtimes come from the wrapper env below.
-# - Dev-shell build (7.3.3+): dynamically linked against the nix store
+# - Mostly-static (up to 7.2.x, and again from 7.4.4): Qt, tgcalls, lib_ui,
+#   ffmpeg baked in; only dlopen'd runtimes come from the wrapper env below.
+# - Dev-shell build (7.3.3): dynamically linked against the nix store
 #   closure of the machine that cut the release — PT_INTERP and DT_RUNPATH
 #   embed ~50 absolute /nix/store paths at release time. That makes the
 #   artifact host-specific: it only runs where those paths exist. Garbage
@@ -65,7 +65,7 @@
 { lib, pkgs, ... }:
 let
   # Release version pin; the tarball URL is derived from it.
-  tgVersion = "7.3.3";
+  tgVersion = "7.4.6";
 
   # Short path the PT_INTERP payload is byte-patched to (must stay shorter
   # than the stock 27-byte "/lib64/ld-linux-x86-64.so.2"). The wrapper
@@ -78,7 +78,7 @@ let
 
     src = pkgs.fetchurl {
       url = "https://github.com/pageton/tdesktop/releases/download/v${tgVersion}/td-setup-linux-x64-${tgVersion}.tar.xz";
-      hash = "sha256-JXDQ6xfLPD9YJcVysEKBg0kfnmXgfgQcv8aNLOtuR6A=";
+      hash = "sha256-7vqf11g54GXPPKeYtiRaKXp2hVm0tVrO02nCk4YGoDo=";
     };
 
     dontConfigure = true;
@@ -133,8 +133,10 @@ let
       # so gc-safety relies on the release machine's own roots — the tdesktop
       # project profile pins this closure), and the loader ignores the
       # embedded DT_RUNPATH, so the wrappers turn this list into
-      # LD_LIBRARY_PATH entries to resolve every DT_NEEDED.
-      grep -aoE '/nix/store/[a-z0-9]{32}-[a-zA-Z0-9.+_-]+' "$binary" \
+      # LD_LIBRARY_PATH entries to resolve every DT_NEEDED. Static releases
+      # match nothing — grep's exit-1 is absorbed so they ship an empty
+      # manifest the wrappers treat as a no-op.
+      { grep -aoE '/nix/store/[a-z0-9]{32}-[a-zA-Z0-9.+_-]+' "$binary" || true; } \
         | sort -u > $out/libexec/tg-store-closure
 
       runHook postInstall
@@ -175,13 +177,17 @@ let
   # either way: the .note.dlopen metadata (pipewire/pulseaudio/alsa backends
   # + dbus), and plain dlopens (wayland + xkbcommon at startup, webkitgtk for
   # mini apps, gtk3 for QGtk3Theme, geoclue2 for location, libglvnd + mesa
-  # for the EGL/GL/OpenGL/GBM dispatchers, libva for hardware video decode).
+  # for the EGL/GL/OpenGL/GBM dispatchers, libva for hardware video decode,
+  # enchant_2 for system spell-check dictionaries — 7.4.6+ dlopens it as an
+  # optional extra over the bundled Hunspell engine, so without it spell
+  # check silently falls back to Telegram's own dictionaries).
   runtimeLibsEnv = ''
     export LD_LIBRARY_PATH="${
       lib.makeLibraryPath [
         pkgs.alsa-lib
         pkgs.cairo
         pkgs.dbus
+        pkgs.enchant_2
         pkgs.fontconfig
         pkgs.freetype
         pkgs.gcc.cc.lib
@@ -256,7 +262,10 @@ let
       done
     fi
     export QT_PLUGIN_PATH="''${QTP#:}''${QT_PLUGIN_PATH:+:''${QT_PLUGIN_PATH}}"
-    if [[ -z "$webpPlugins" ]] || ! ls "$webpPlugins"/imageformats/libqwebp* >/dev/null 2>&1; then
+    # Dev-shell shape only (qtVersion is set): static releases bake Qt,
+    # plugins included, into the binary and leave the manifest empty —
+    # nothing to point at and nothing to check.
+    if [[ -n "$qtVersion" ]] && { [[ -z "$webpPlugins" ]] || ! ls "$webpPlugins"/imageformats/libqwebp* >/dev/null 2>&1; }; then
       echo "telegram-desktop: no qtimageformats-$qtVersion WebP plugin found in the store — the release segfaults on emoji loading without it (keep the tdesktop project dev shell built)" >&2
       exit 1
     fi
