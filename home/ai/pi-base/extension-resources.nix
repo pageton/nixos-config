@@ -28,6 +28,10 @@ pkgs.buildNpmPackage {
     cp ${./extensions/codex-lb-session.ts} "$resources/codex-lb-session.ts"
     cp ${./extensions/upstream-retry.ts} "$resources/upstream-retry.ts"
     cp ${./extensions/our-free-model.ts} "$resources/our-free-model.ts"
+    # Not a common extension: Pi aborts the session when an extension fails to
+    # load, and this shim throws without the freepi plugin or its loopback
+    # server. Restricted children load it explicitly only for freepi models.
+    cp ${./extensions/freepi-provider.ts} "$resources/freepi-provider.ts"
     cp -r ${opencodeBridge} "$resources/opencode-cli"
     cp -r ${antigravityBridge} "$resources/antigravity-bridge"
     cp -r ${./extensions/prompt-snippets}/. "$resources/prompt-snippets/"

@@ -49,6 +49,7 @@ in
 {
   imports = [
     ./herdr.nix
+    ./herdr-app.nix
     ./herdr-backup.nix
     ./agent-reach.nix
     ./our-free-model.nix
@@ -57,6 +58,7 @@ in
     ./pi-re
     ./open-design.nix
     ./thinkrail.nix
+    ./mimo.nix
     ./zai-forward.nix
     ./skills.nix
     ./voice
@@ -73,6 +75,7 @@ in
     antigravity-cli
     chatgpt
     codexCli
+    (pkgs.callPackage ../../packages/free-pi-cli { })
     ctx
     executor
     herdr

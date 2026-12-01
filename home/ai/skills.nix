@@ -30,29 +30,11 @@ let
         '${pkgs.python3}/bin/python3 -B ${uiUxSrc}/scripts/search.py'
   '';
 
-  # software-factory's frontmatter description contains an unquoted ":",
-  # which YAML frontmatter parsers (pi, Claude Code, …) reject as a nested
-  # mapping, logging a parse warning on every agent startup. Quote it until
-  # upstream ships the fix (mattpocock/skills still broken on main as of
-  # 2026-11-12); --replace-fail trips the build once upstream changes the line.
-  softwareFactorySrc = mattPocockSkills + "/skills/in-progress/software-factory";
-  patchedSoftwareFactory = pkgs.runCommand "software-factory-skill" { } ''
-    cp -r ${softwareFactorySrc} $out
-    chmod -R u+w $out
-    substituteInPlace $out/SKILL.md \
-      --replace-fail 'description: Shared language for designing a software factory: the tasks it runs and the services it plugs into.' \
-        "description: 'Shared language for designing a software factory: the tasks it runs and the services it plugs into.'"
-  '';
-
   skills =
     map (file: {
       # The directory name is plain text, not a reference to a store path.
       name = builtins.unsafeDiscardStringContext (builtins.baseNameOf (builtins.dirOf file));
-      source =
-        let
-          dir = builtins.dirOf file;
-        in
-        if builtins.baseNameOf dir == "software-factory" then patchedSoftwareFactory else dir;
+      source = builtins.dirOf file;
     }) skillFiles
     ++ [
       # chrome-devtools-mcp ships several bundles; link only the CLI skill that

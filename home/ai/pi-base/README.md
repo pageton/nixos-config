@@ -83,8 +83,8 @@ is intentionally not a security boundary. See [RE](../pi-re/README.md) and
 
 ## Free models: official OpenCode CLI and local Kilo proxy
 
-`opencode-cli-bridge.nix` pins [pi-opencode-cli-bridge 0.2.19](https://github.com/Gybra/pi-opencode-cli-bridge)
-at `a627e7aaac752b8d702a67808980ba6e9e10ccb2`. The **opencode-cli** provider
+`opencode-cli-bridge.nix` pins [pi-opencode-cli-bridge 0.2.20](https://github.com/Gybra/pi-opencode-cli-bridge)
+at `e25863474fd4461f3eeb713dc36277d1d0207760`. The **opencode-cli** provider
 runs the flake-pinned official OpenCode CLI (`aiPackages.opencode2`); it does not
 impersonate the client through the anonymous HTTP gateway. Select `opencode-cli` in `/model`, for
 example `opencode-cli/opencode/deepseek-v4.1-flash-free`. Root defaults and

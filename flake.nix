@@ -267,6 +267,11 @@
       };
       # Prebuilt ThinkRail desktop release payload (see packages/thinkrail).
       thinkrailPackage = pkgs.callPackage ./packages/thinkrail { };
+      # Xiaomi MiMo Desktop AI assistant, official .deb (see packages/mimo).
+      mimoPackage = pkgs.callPackage ./packages/mimo { };
+      # Herdr desktop terminal + herdr-core backend (see packages/herdr-app).
+      # Distinct from the unrelated `herdr` CLI that aiPackages (llm-agents) ships.
+      herdrAppPackage = pkgs.callPackage ./packages/herdr-app { };
 
       makeSystem =
         { hostname, stateVersion }:
@@ -302,7 +307,19 @@
               hostname
               constants
               ;
-            aiPackages = inputs.llm-agents.packages.${system};
+            # TEMPORARY zcode 4.1.2 pin: llm-agents still packages 4.0.0 and
+            # its updater only sees the version advertised on zcode.z.ai/en,
+            # even though 4.1.2 binaries are live on the CDN.
+            # Remove once llm-agents' zcode is >= 4.1.2.
+            aiPackages = inputs.llm-agents.packages.${system} // {
+              zcode = inputs.llm-agents.packages.${system}.zcode.overrideAttrs (old: rec {
+                version = "4.1.2";
+                src = pkgs.fetchurl {
+                  url = "https://cdn-zcode.z.ai/zcode/electron/releases/${version}/linux-x64/ZCode-${version}-linux-x64.deb";
+                  hash = "sha256-ZJm9jSbqh8qTcrPmj9US8P1R/SEOPu+XmmDlycVcnzQ=";
+                };
+              });
+            };
             # Consumed by home/ai/pi and home/ai/pi-re (vendored from an upstream layout
             # that passes a `setup` attrset to Home Manager modules).
             setup = {
@@ -324,6 +341,8 @@
               reaTools
               openDesignPackage
               thinkrailPackage
+              mimoPackage
+              herdrAppPackage
               ;
             inherit (inputs)
               mattPocockSkills
@@ -357,6 +376,8 @@
         agent-reach = pkgs.callPackage ./packages/agent-reach { };
         opencli = pkgs.callPackage ./packages/agent-reach/opencli.nix { };
         thinkrail = pkgs.callPackage ./packages/thinkrail { };
+        mimo = pkgs.callPackage ./packages/mimo { };
+        herdr-app = herdrAppPackage;
         open-design = openDesignPackage;
         pi-base = piProfile "pi-base";
         pi-coding = piProfile "pi-coding";
