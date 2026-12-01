@@ -36,7 +36,14 @@ in
 {
   programs.niri.settings.binds = with config.lib.niri.actions; {
     # ── Applications ────────────────────────────────────────────
-    "Mod+Return".action.spawn = [ "alacritty" ];
+    # Mod+Return opens the Zellij session manager (zellij-tui); the plain
+    # shell moves to Mod+Shift+Return.
+    "Mod+Return".action.spawn = [
+      "alacritty"
+      "--command"
+      "zellij-tui"
+    ];
+    "Mod+Shift+Return".action.spawn = [ "alacritty" ];
     "Mod+E".action = spawn "thunar";
     "Mod+B".action = spawn "brave";
 

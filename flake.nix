@@ -62,6 +62,10 @@
       url = "github:lunik1/nix-wallpaper";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Zellij session-manager TUI (list/create/attach/kill). Installed by
+    # home/programs/terminal/zellij/tui.nix and bound to Mod+Return in
+    # home/niri/bindings.nix.
+    zellij-tui.url = "github:pageton/zellij-tui";
     # Agent CLIs and desktop apps update faster than the pinned nixpkgs.
     # Keep this input's own tested Nixpkgs pin instead of using `follows`.
     llm-agents.url = "github:numtide/llm-agents.nix";

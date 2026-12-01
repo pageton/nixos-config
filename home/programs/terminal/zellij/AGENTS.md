@@ -1,22 +1,26 @@
 # Zellij Terminal Multiplexer
 
-4 files, 383 lines. Zellij config + TUI extension.
+5 files. Zellij config, layouts, plugins, and the zellij-tui session manager.
 
 ## Files
 
-| File          | Purpose                               |
-| ------------- | ------------------------------------- |
-| `default.nix` | Import hub                            |
-| `zellij.nix`  | Zellij config + TUI extension loading |
-| `_.sh`        | Shared helpers                        |
-| `_.nix`       | Extension helpers                     |
+| File          | Purpose                                          |
+| ------------- | ------------------------------------------------ |
+| `default.nix` | Import hub                                       |
+| `config.nix`  | Zellij settings + keybinds                       |
+| `layouts.nix` | Layout definitions (default, dev, herdr, monitoring) |
+| `plugins.nix` | WASM plugin definitions and xdg.configFile entries |
+| `tui.nix`     | zellij-tui session manager (package + config.toml) |
 
 ## Conventions
 
-- Follows `terminal/` subdirectory pattern
-- TUI extension loaded via `helpers/_zellij-tui.nix`
+- Config is written via `xdg.configFile` (HM `programs.zellij` for settings,
+  plain `xdg.configFile` for layouts/plugins/zellij-tui)
+- Colors come from `constants.color` (zjstatus theme)
+- Spawned by Mod+Return via `home/niri/bindings.nix`
 
 ## Dependencies
 
 - Imported by: `home/programs/terminal/default.nix`
-- Receives: `pkgs`, `pkgsStable`, `constants` via specialArgs
+- Receives: `constants`, `pkgs` via specialArgs; `tui.nix` also uses
+  `inputs`, `system` (zellij-tui flake package)
