@@ -3,16 +3,19 @@
 #
 # The `thinkrail-desktop-linux-x64.tar.gz` asset is only a wrapper: it ships a
 # Zig installer that embeds the app payload. Upstream publishes the very same
-# payload as a standalone archive
-# (`stable-linux-x64-ThinkRail-<version>.tar.zst`) whose hash is pinned in
-# the release SHA256SUMS manifest — this is what the installer unpacks into
-# ~/.local/share, so fetch it directly and install the tree declaratively
-# instead of running the installer at build time. Canary nightlies differ in
-# three ways: the asset name doubles the channel
-# (`canary-linux-x64-ThinkRail-canary-<version>.tar.zst`), the archive root
-# is `ThinkRail-canary/`, and the desktop entry is
-# `ThinkRail-canary.desktop` instead of `ThinkRail.desktop`.
+# payload as a standalone archive whose hash is pinned in the release
+# SHA256SUMS manifest — this is what the installer unpacks into ~/.local/share,
+# so fetch it directly and install the tree declaratively instead of running
+# the installer at build time.
+#
+# channel "stable" ships `stable-linux-x64-ThinkRail-<version>.tar.zst` with a
+# `ThinkRail/` archive root and `ThinkRail.desktop` entry. "canary" (nightlies)
+# differs in three ways: the asset name doubles the channel
+# (`canary-linux-x64-ThinkRail-canary-<version>.tar.zst`), the archive root is
+# `ThinkRail-canary/`, and the desktop entry is `ThinkRail-canary.desktop`.
 {
+  channel ? "stable",
+
   lib,
   stdenv,
   fetchurl,
@@ -33,14 +36,23 @@
   glib-networking,
   dconf,
 }:
-
+let
+  version = "0.5.0";
+  # Channel-specific asset and desktop-entry names (see header).
+  assetName =
+    if channel == "canary"
+    then "canary-linux-x64-ThinkRail-canary-${version}"
+    else "stable-linux-x64-ThinkRail-${version}";
+  desktopEntry =
+    if channel == "canary" then "ThinkRail-canary.desktop" else "ThinkRail.desktop";
+in
 stdenv.mkDerivation (finalAttrs: {
   pname = "thinkrail";
-  version = "0.3.2";
+  inherit version;
 
   src = fetchurl {
-    url = "https://github.com/JetBrains/thinkrail/releases/download/v${finalAttrs.version}/stable-linux-x64-ThinkRail-${finalAttrs.version}.tar.zst";
-    hash = "sha256-haMSnMAF6sNBkrQbbG4y5vLgixHSkVQDvm1uEX0VWvo=";
+    url = "https://github.com/JetBrains/thinkrail/releases/download/v${finalAttrs.version}/${assetName}.tar.zst";
+    hash = "sha256-SSiSNcPgLViaz3L/BMyK45JeqPD4YWVVSWuVxJCI/Js=";
   };
 
   nativeBuildInputs = [
@@ -66,7 +78,8 @@ stdenv.mkDerivation (finalAttrs: {
 
     appDir="$out/share/thinkrail"
     mkdir -p "$appDir" "$out/bin" "$out/share/applications"
-    # sourceRoot is the archive's top-level ThinkRail/ directory.
+    # The unpacked tree is the archive's single top-level directory
+    # (ThinkRail/ for stable, ThinkRail-canary/ for canary).
     cp -a . "$appDir/"
     chmod -R u+w "$appDir"
 
@@ -75,16 +88,18 @@ stdenv.mkDerivation (finalAttrs: {
     install -Dm644 \
       "$appDir/Resources/appIcon.png" \
       "$out/share/icons/hicolor/512x512/apps/thinkrail.png"
-    substitute ThinkRail.desktop "$out/share/applications/thinkrail.desktop" \
+    substitute ${desktopEntry} "$out/share/applications/thinkrail.desktop" \
       --replace-fail "Exec=launcher" "Exec=thinkrail" \
       --replace-fail "Icon=appIcon" "Icon=thinkrail"
 
     # The launcher preflight-dlopens the desktop stack by soname and then
     # spawns bun with Resources/main.js, so keep the libraries visible even
     # where RPATHs do not apply (bare dlopen lookups).
-    # WebKitGTK's DMABUF renderer cannot allocate GBM buffers on NVIDIA
-    # (GLXBadWindow + "Failed to create GBM buffer"), leaving the webview
-    # blank; fall back to the legacy rendering path. Overridable per user.
+    #
+    # No WEBKIT_DISABLE_DMABUF_RENDERER default here: since 0.5.0 the app's
+    # own entry sets it to 1 on Linux unless already defined, working around
+    # WebKitGTK's DMABUF renderer failing to allocate GBM buffers on NVIDIA
+    # (GLXBadWindow + "Failed to create GBM buffer", blank webview).
     makeWrapper "$appDir/bin/launcher" "$out/bin/thinkrail" \
       --prefix PATH : ${
         lib.makeBinPath [
@@ -113,8 +128,7 @@ stdenv.mkDerivation (finalAttrs: {
         ]
       } \
       --set GDK_PIXBUF_MODULE_FILE ${librsvg}/lib/gdk-pixbuf-2.0/2.10.0/loaders.cache \
-      --set-default THINKRAIL_NO_ANALYTICS 1 \
-      --set-default WEBKIT_DISABLE_DMABUF_RENDERER 1
+      --set-default THINKRAIL_NO_ANALYTICS 1
 
     runHook postInstall
   '';
