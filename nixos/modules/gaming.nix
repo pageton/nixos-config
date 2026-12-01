@@ -11,7 +11,8 @@ in
     steam = {
       enable = true;
       package = pkgs.steam.override {
-        extraEnv.LD_AUDIT = "${slssteam}/library-inject.so:${slssteam}/SLSsteam.so";
+        # Steam's client is 64-bit now; SLSsteam ships a single 64-bit audit library.
+        extraEnv.LD_AUDIT = "${slssteam}/SLSsteam.so";
       };
       # MangoHud available inside the Steam runtime for `mangohud %command%`.
       extraPackages = [ pkgs.mangohud ];
