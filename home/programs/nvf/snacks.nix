@@ -61,6 +61,13 @@
         desc = "File Explorer";
       }
       {
+        key = "<leader>z";
+        mode = "n";
+        silent = true;
+        action = "<cmd>lua Snacks.zen()<cr>";
+        desc = "Toggle Zen mode";
+      }
+      {
         key = "<leader>D";
         mode = "n";
         action = "<cmd>lua Snacks.picker.diagnostics_buffer()<CR>";
@@ -212,6 +219,13 @@
         silent = true;
         action = "<cmd>lua Snacks.picker.grep_word()<cr>";
         desc = "Visual selection or word";
+      }
+      {
+        key = "<leader>sk";
+        mode = "n";
+        silent = true;
+        action = "<cmd>lua Snacks.picker.keymaps()<cr>";
+        desc = "Keymaps";
       }
       {
         key = "<leader>sr";

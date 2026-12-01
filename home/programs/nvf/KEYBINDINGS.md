@@ -1,6 +1,7 @@
 # Neovim Keybindings
 
-`Leader` = `Space` | `LocalLeader` = `\` | Arrow keys are disabled in all modes.
+`Leader` = `Space` | Arrow keys are disabled in all modes.
+Key-hint popup: mini.clue (`g`, `z`, `<C-w>`, registers, leader groups).
 
 ---
 
@@ -14,7 +15,8 @@
 | `Leader q` | n | Quit |
 | `Leader nh` | n | Clear search highlight |
 | `s` | n | Flash jump |
-| `K` | n | LSP Hover |
+| `K` | n | LSP hover |
+| `Leader rs` | n | Restart LSP |
 
 ### Navigation
 
@@ -41,6 +43,8 @@
 | Key | Mode | Description |
 |-----|------|-------------|
 | `Leader x` | n | Delete buffer |
+| `Ctrl-w` | n | Delete buffer |
+| `Leader ,` | n | Switch buffers (snacks picker) |
 | `Leader bc` | n | Pick buffer |
 | `Leader bn` | n | Next buffer (bufferline) |
 | `Leader bp` | n | Previous buffer (bufferline) |
@@ -58,225 +62,93 @@
 | `Leader wv` | n | Vertical split |
 | `Leader wd` | n | Close window |
 
-### File Explorer and Picker
+### Code / LSP
 
 | Key | Mode | Description |
 |-----|------|-------------|
-| `Leader Space` | n | Smart find files |
-| `Leader ,` | n | Buffers |
-| `Leader /` | n | Grep |
-| `Leader :` | n | Command history |
-| `bb` | n | File explorer (Snacks) |
-| `-` | n | Oil file manager |
-| `Leader D` | n | Pick buffer diagnostics |
-
-### Find
-
-| Key | Mode | Description |
-|-----|------|-------------|
-| `Leader fb` | n | Buffers |
-| `Leader fc` | n | Find config file |
-| `Leader ff` | n | Find files |
-| `Leader fg` | n | Find git files |
-| `Leader fp` | n | Projects |
-| `Leader fr` | n | Recent files |
-| `Leader fn` | n | Notification history |
-| `Leader fe` | n | Emoji / icons |
-
-### Search / Grep
-
-| Key | Mode | Description |
-|-----|------|-------------|
-| `Leader sb` | n | Buffer lines |
-| `Leader st` | n | Search todos |
-| `Leader sB` | n | Grep open buffers |
-| `Leader sg` | n | Grep |
-| `Leader sw` | n | Grep word / visual selection |
-| `Leader sr` | n | Reset search highlight |
-
-### LSP Navigation (Snacks Picker)
-
-| Key | Mode | Description |
-|-----|------|-------------|
-| `gd` | n | Goto definition |
+| `gd` | n | Goto definition (snacks) |
 | `gD` | n | Goto declaration |
-| `gr` | n | References (nowait) |
 | `gI` | n | Goto implementation |
 | `gy` | n | Goto type definition |
-| `Leader ss` | n | LSP symbols |
-| `Leader sS` | n | LSP workspace symbols |
-
-### LSP Actions
-
-| Key | Mode | Description |
-|-----|------|-------------|
-| `Leader la` | n | Code action |
-| `Leader ln` | n | Rename symbol |
-| `Leader lf` | n | Format |
-| `Leader lh` | n | Hover |
-| `Leader ls` | n | Signature help |
-| `Leader le` | n | Open diagnostic float |
-| `Leader ltf` | n | Toggle format on save |
+| `gr` | n | References (snacks) |
+| `Leader ca` | n | Code action |
+| `Leader cr` | n | Rename symbol |
+| `Leader cf` | n | Format buffer (conform → LSP fallback) |
 | `Leader e` | n | Show diagnostics (float) |
-| `Leader rs` | n | Restart LSP |
+| `Leader cd` | n | Line diagnostics (float) |
+| `]d` / `[d` | n | Next / previous diagnostic |
+| `Leader ss` | n | Document symbols |
+| `Leader sS` | n | Workspace symbols |
+| `Leader lwd` | n | Workspace diagnostics (trouble) |
+| `Leader ld` | n | Document diagnostics (trouble) |
+| `Leader lr` | n | LSP references (trouble) |
+| `Leader xq` | n | Quickfix (trouble) |
+| `Leader xl` | n | Location list (trouble) |
+| `Leader xs` | n | Symbols (trouble) |
+| `Leader D` | n | Buffer diagnostics (snacks picker) |
 
-### LSP Goto (NVF built-in)
-
-| Key | Mode | Description |
-|-----|------|-------------|
-| `Leader lgd` | n | Go to definition |
-| `Leader lgD` | n | Go to declaration |
-| `Leader lgt` | n | Go to type definition |
-| `Leader lgi` | n | List implementations |
-| `Leader lgr` | n | List references |
-| `Leader lgn` | n | Next diagnostic |
-| `Leader lgp` | n | Previous diagnostic |
-
-### LSP Workspace
+### Git
 
 | Key | Mode | Description |
 |-----|------|-------------|
-| `Leader lwa` | n | Add workspace folder |
-| `Leader lwr` | n | Remove workspace folder |
-| `Leader lwl` | n | List workspace folders |
-| `Leader lws` | n | Workspace symbols |
-| `Leader lH` | n | Document highlight |
-| `Leader lS` | n | Document symbols |
-
-### Lspsaga Commands
-
-Not bound to keys by default. Use command mode:
-
-| Command | Description |
-|---------|-------------|
-| `:Lspsaga rename` | Rename symbol (UI) |
-| `:Lspsaga code_action` | Code action (UI) |
-| `:Lspsaga hover_doc` | Hover documentation |
-| `:Lspsaga peek_definition` | Peek definition |
-| `:Lspsaga finder` | Find references/definitions |
-| `:Lspsaga outline` | Symbol outline |
-| `:Lspsaga diagnostic_jump_next` | Next diagnostic |
-| `:Lspsaga diagnostic_jump_prev` | Previous diagnostic |
-
-### Git (Picker)
-
-| Key | Mode | Description |
-|-----|------|-------------|
-| `Leader gb` | n | Git branches |
-| `Leader gL` | n | Git log |
-| `Leader gs` | n | Git status |
-| `Leader gS` | n | Git stash |
-| `Leader gd` | n | Git diff (hunks) |
-| `Leader gf` | n | Git log (current file) |
-| `Leader gl` | n | Open lazygit |
-
-### Git (Hunks)
-
-| Key | Mode | Description |
-|-----|------|-------------|
-| `Leader hs` | n, v | Stage hunk |
+| `Leader gl` | n | Lazygit (toggleterm) |
+| `]c` / `[c` | n | Next / previous hunk |
+| `Leader hs` | n | Stage hunk |
 | `Leader hu` | n | Undo stage hunk |
-| `Leader hr` | n, v | Reset hunk |
+| `Leader hr` | n | Reset hunk |
 | `Leader hS` | n | Stage buffer |
 | `Leader hR` | n | Reset buffer |
 | `Leader hP` | n | Preview hunk |
-| `Leader hb` | n | Blame line (full) |
-| `Leader hd` | n | Diff this |
+| `Leader hb` | n | Blame line |
+| `Leader hd` | n | Diff buffer |
 | `Leader hD` | n | Diff project |
-| `]c` | n | Next hunk |
-| `[c` | n | Previous hunk |
-
-### Git Conflict
-
-| Key | Mode | Description |
-|-----|------|-------------|
-| `Leader co` | n | Choose ours |
-| `Leader ct` | n | Choose theirs |
-| `Leader cb` | n | Choose both |
-| `Leader c0` | n | Choose none |
-| `]x` | n | Next conflict |
-| `[x` | n | Previous conflict |
-
-### Git Toggles
-
-| Key | Mode | Description |
-|-----|------|-------------|
-| `Leader tb` | n | Toggle current line blame |
+| `Leader tb` | n | Toggle blame |
 | `Leader tD` | n | Toggle deleted lines |
+| `Leader gb` | n | Branches (snacks picker) |
+| `Leader gs` | n | Git status (snacks picker) |
+| `Leader gf` | n | File history (snacks picker) |
+| `Leader gL` | n | Log (snacks picker) |
+| `Leader gS` | n | Git stash (snacks picker) |
+| `Leader gd` | n | Git diff hunks (snacks picker) |
 
-### Todo
-
-| Key | Mode | Description |
-|-----|------|-------------|
-| `Leader tdt` | n | Open todos in Trouble |
-| `Leader tdq` | n | Open todos in quickfix |
-| `Leader st` | n | Search todos (picker) |
-
-### Comments
+### Find (snacks pickers)
 
 | Key | Mode | Description |
 |-----|------|-------------|
-| `Ctrl-/` | n | Toggle current line comment |
-| `gc` | n | Toggle line comment (operator) |
-| `gcc` | n | Toggle current line comment |
-| `gbc` | n | Toggle current block comment |
-| `gb` | n | Toggle block comment (operator) |
-| `gc` | v | Comment selection (linewise) |
-| `gb` | v | Comment selection (blockwise) |
+| `Leader SPC` | n | Smart find files |
+| `Leader ff` | n | Find files |
+| `Leader fg` | n | Find git files |
+| `Leader fr` | n | Recent files |
+| `Leader fb` | n | Buffers |
+| `Leader fc` | n | Config files |
+| `Leader fp` | n | Projects |
+| `Leader fe` | n | Emoji picker |
+| `Leader fn` | n | Notification history |
+| `bb` | n | File explorer (snacks) |
+| `Leader e` | n | Yazi file manager |
+| `-` | n | Oil (edit directory as buffer) |
+| `Leader z` | n | Toggle Zen mode |
 
-### DAP / Debug
-
-| Key | Mode | Description |
-|-----|------|-------------|
-| `Leader dc` | n | Continue |
-| `Leader dR` | n | Restart |
-| `Leader dq` | n | Terminate |
-| `Leader d.` | n | Re-run last session |
-| `Leader dr` | n | Toggle REPL |
-| `Leader dh` | n | Hover (inspect) |
-| `Leader db` | n | Toggle breakpoint |
-| `Leader dgc` | n | Run to cursor |
-| `Leader dgi` | n | Step into |
-| `Leader dgo` | n | Step out |
-| `Leader dgj` | n | Step over (next) |
-| `Leader dgk` | n | Step back |
-| `Leader dvo` | n | Go up stacktrace |
-| `Leader dvi` | n | Go down stacktrace |
-
-### Rust (LocalLeader = `\`)
+### Search (snacks pickers)
 
 | Key | Mode | Description |
 |-----|------|-------------|
-| `\rr` | n | Runnables |
-| `\rp` | n | Parent module |
-| `\rm` | n | Expand macro |
-| `\rc` | n | Open Cargo.toml |
-| `\rg` | n | Crate graph |
-| `\rd` | n | Debuggables |
+| `Leader /` | n | Grep |
+| `Leader sg` | n | Grep |
+| `Leader sw` | n | Grep word / visual selection |
+| `Leader sb` | n | Buffer lines |
+| `Leader sB` | n | Grep open buffers |
+| `Leader st` | n | Todo comments |
+| `Leader sk` | n | Keymaps |
+| `Leader sr` | n | Reset search highlight |
+| `Leader :` | n | Command history |
 
-### Treesitter
-
-| Key | Mode | Description |
-|-----|------|-------------|
-| `gnn` | n | Init incremental selection |
-| `grn` | v | Increment selection by node |
-
-### Completion (nvim-cmp)
+### Todos
 
 | Key | Mode | Description |
 |-----|------|-------------|
-| `Shift-Tab` | i | Select previous item |
-| `Tab` | i | Select next item |
-| `Ctrl-b` | i | Scroll docs up |
-| `Ctrl-f` | i | Scroll docs down |
-| `Ctrl-e` | i | Abort completion |
-| `Enter` | i | Confirm selection |
-
-### AI Assistance
-
-| Key | Mode | Description |
-|-----|------|-------------|
-| `Alt-Tab` | i | Accept NeoCodeium suggestion |
+| `Leader tdt` | n | Todos in trouble |
+| `Leader tdq` | n | Todos in quickfix |
 
 ### UI Toggles
 
@@ -291,9 +163,27 @@ Not bound to keys by default. Use command mode:
 | `Leader ut` | n | Show tabline |
 | `Leader uT` | n | Hide tabline |
 
-### Other
+### Terminal
 
 | Key | Mode | Description |
 |-----|------|-------------|
-| `Leader lo` | n | Activate Otter LSP (embedded code) |
-| `AerialToggle` | cmd | Toggle Aerial outline |
+| `Ctrl-t` | n | Toggle terminal |
+| `Leader gl` | n | Lazygit |
+
+### Completion (blink.cmp)
+
+| Key | Mode | Description |
+|-----|------|-------------|
+| `Tab` / `Shift-Tab` | i | Next / previous item |
+| `Ctrl-Space` | i | Trigger completion |
+| `Ctrl-b` / `Ctrl-f` | i | Scroll docs |
+| `Ctrl-e` | i | Close menu |
+| `CR` | i | Confirm (no auto-select) |
+| `Alt-Tab` | i | Accept Neocodeium suggestion |
+
+### Comments
+
+| Key | Mode | Description |
+|-----|------|-------------|
+| `Ctrl-/` | n | Toggle current line comment |
+| `gcc` | n | Toggle line comment (motion) |

@@ -16,6 +16,7 @@
       tabstop = 2;
       softtabstop = 2;
       wrap = false;
+      scrolloff = 4; # keep a few lines of context around the cursor
       completeopt = "menu,menuone,noselect";
     };
     globals = {

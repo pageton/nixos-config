@@ -1,3 +1,5 @@
+# mini.nvim modules. mini.clue is the sole key-hint popup (which-key is
+# intentionally not enabled to avoid two competing hint windows).
 {
   programs.nvf.settings.vim.mini = {
     ai.enable = true; # extended text objects (a/i around/inside)

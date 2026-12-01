@@ -73,20 +73,5 @@ _: {
         pcall(vim.keymap.del, "n", "gra")
       end)
     '';
-
-    # Auto-trim trailing whitespace and final newlines on save
-    luaConfigRC.trim-whitespace = ''
-      vim.api.nvim_create_autocmd("BufWritePre", {
-        callback = function()
-          local ok, _ = pcall(vim.fn.expand, "%:p")
-          if not ok then return end
-          local saved = vim.fn.winsaveview()
-          vim.cmd([[%s/\s\+$//e]])
-          vim.cmd([[%s/\n\+\%$//e]])
-          vim.fn.winrestview(saved)
-        end,
-        group = vim.api.nvim_create_augroup("TrimWhitespace", { clear = true }),
-      })
-    '';
   };
 }

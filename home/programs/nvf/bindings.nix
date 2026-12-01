@@ -1,13 +1,9 @@
+# General keymaps (original scheme). Plugin-specific mappings live with their
+# plugin modules (snacks.nix, utils.nix, lsp.nix).
 {
   programs.nvf.settings.vim = {
     globals.mapleader = " ";
-    binds = {
-      whichKey = {
-        enable = true;
-        # TODO: registers
-        register = { };
-      };
-    };
+
     keymaps = [
       # General Mappings
       {
@@ -280,6 +276,52 @@
         action = "<cmd>close<cr>";
         desc = "Close";
       }
+
+      # LSP actions (additive — these had no mapping in the original scheme)
+      {
+        key = "<leader>ca";
+        mode = "n";
+        silent = true;
+        action = "<cmd>lua vim.lsp.buf.code_action()<cr>";
+        desc = "Code action";
+      }
+      {
+        key = "<leader>cr";
+        mode = "n";
+        silent = true;
+        action = "<cmd>lua vim.lsp.buf.rename()<cr>";
+        desc = "Rename symbol";
+      }
+      {
+        key = "<leader>cf";
+        mode = "n";
+        silent = true;
+        action = ''
+          <cmd>lua require("conform").format({ async = true, lsp_format = "fallback" })<cr>'';
+        desc = "Format buffer";
+      }
+      {
+        key = "<leader>cd";
+        mode = "n";
+        silent = true;
+        action = "<cmd>lua vim.diagnostic.open_float()<cr>";
+        desc = "Line diagnostics";
+      }
+      {
+        key = "]d";
+        mode = "n";
+        silent = true;
+        action = "<cmd>lua vim.diagnostic.jump({ count = 1, float = true })<cr>";
+        desc = "Next diagnostic";
+      }
+      {
+        key = "[d";
+        mode = "n";
+        silent = true;
+        action = "<cmd>lua vim.diagnostic.jump({ count = -1, float = true })<cr>";
+        desc = "Previous diagnostic";
+      }
+
       {
         key = "<leader>rs";
         mode = "n";

@@ -1,13 +1,14 @@
 # NVF — Neovim configuration via Nix.
 { inputs, pkgs, ... }: {
   imports = [
-    inputs.nvf.homeManagerModules.default
+    inputs.nvf.homeModules.default
     ./options.nix
     ./lsp.nix
     ./languages.nix
     ./completion.nix
     ./snacks.nix
     ./bindings.nix
+    ./autocmds.nix
     ./utils.nix
     ./mini.nix
   ];

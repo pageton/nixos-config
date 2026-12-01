@@ -1,3 +1,5 @@
+# LSP: native vim.lsp + snacks pickers for navigation, trouble for diagnostics.
+# Signature help is rendered by noice (see utils.nix) — no second popup plugin.
 { pkgs, ... }: {
   programs.nvf.settings.vim = {
     diagnostics = {
@@ -26,10 +28,8 @@
       autotagHtml = true;
       context.enable = true;
       highlight.enable = true;
-      # Extra grammars beyond what language modules install
       grammars = with pkgs.vimPlugins.nvim-treesitter.builtGrammars; [
         latex
-        typst
         scss
         vue
       ];
@@ -37,12 +37,10 @@
 
     lsp = {
       enable = true;
-      trouble.enable = true;
-      lspSignature.enable = true;
-      lspconfig.enable = true;
       formatOnSave = true;
       inlayHints.enable = true;
-      null-ls.enable = true;
+      lspconfig.enable = true;
+      trouble.enable = true; # <leader>lwd / <leader>ld / <leader>lr / <leader>xq… (module defaults)
 
       servers.nil.settings.nil.nix.autoArchive = true;
       servers.gopls = {
@@ -78,6 +76,7 @@
         };
       };
 
+      # Embedded language LSPs (SQL in Go strings, JS in HTML, …)
       otter-nvim = {
         enable = true;
         setupOpts = {
@@ -86,20 +85,6 @@
             "BufWritePost"
             "InsertLeave"
           ];
-        };
-      };
-
-      lspkind.enable = true;
-
-      lspsaga = {
-        enable = true;
-        setupOpts = {
-          ui.code_action = "";
-          lightbulb = {
-            sign = false;
-            virtual_text = true;
-          };
-          breadcrumbs.enable = false;
         };
       };
 
