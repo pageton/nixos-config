@@ -1,4 +1,4 @@
-_: {
+{ pkgs, ... }: {
   # NOTE: The Telegram main entry moved to home/programs/telegram.nix (it
   # execs that module's telegram-desktop wrapper: unsandboxed + NVIDIA EGL +
   # GStreamer plugin env). Celluloid below still references
@@ -9,9 +9,11 @@ _: {
 
     "brave-browser" = {
       name = "Brave Web Browser";
-      # Firejail-wrapped system binary — requires
-      # mySystem.sandboxing.enableWrappedBinaries = true (see nixos/modules/sandboxing.nix).
-      exec = "/run/current-system/sw/bin/brave %U";
+      # Home-Manager wrapped brave (home/programs/brave.nix): loads the
+      # declarative extensions and Wayland flags. xdg-mime validates that the
+      # Exec binary exists; dead paths make it silently fall back to another
+      # browser (e.g. system chromium from nixos/modules/browser-deps.nix).
+      exec = "${pkgs.brave}/bin/brave %U";
       icon = "brave-browser";
       comment = "Fast, private web browser";
       categories = [
