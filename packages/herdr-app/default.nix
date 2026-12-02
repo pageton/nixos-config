@@ -32,18 +32,18 @@
 }:
 
 let
-  version = "0.1.16";
+  version = "0.1.18";
   # core_min in app/latest.json is 0.1.11; pin the current core release.
-  coreVersion = "0.1.21";
+  coreVersion = "0.1.23";
 
   appSrc = fetchurl {
     url = "https://releases.herdr.dev/app/${version}/herdr-app-linux-x86_64.tar.gz";
-    hash = "sha256-KC0mMhlrI4IGz+Zr+2HA+vKZyhyRhDvQdlIbvjZXEhY=";
+    hash = "sha256-ihHt153UCzSfcobPUZELYuIRNtr48DAFqf0sTcWDD4M=";
   };
 
   coreSrc = fetchurl {
     url = "https://releases.herdr.dev/core/${coreVersion}/herdr-core-linux-x86_64.tar.gz";
-    hash = "sha256-eEJHVcEKQN3jigvbVcIKwZcG6a4F7Wj8Ks8fz/DZQcE=";
+    hash = "sha256-wneaGD2NrlGD4Io0krf8sk6V1domOGQoNlqISpwCBm0=";
   };
 in
 stdenv.mkDerivation {
