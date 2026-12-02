@@ -35,10 +35,10 @@ let
 in
 pkgs.stdenvNoCC.mkDerivation {
   pname = "pi-opencode-cli-bridge";
-  version = "0.2.20";
+  version = "0.2.24";
   src = pkgs.fetchzip {
-    url = "https://github.com/Gybra/pi-opencode-cli-bridge/archive/e25863474fd4461f3eeb713dc36277d1d0207760.tar.gz";
-    hash = "sha256-958cIyvk70u1Ozrun2USc/kAc714Bleif7IzgM4Hq/U=";
+    url = "https://github.com/Gybra/pi-opencode-cli-bridge/archive/c5ac9f39c29578917aab73b30e6044858f654a16.tar.gz";
+    hash = "sha256-EyjekTMhJzPs+mQsiynl7hXjWsGw0mhN0jxuirc1diQ=";
   };
   dontBuild = true;
   patches = [ ./opencode-cli-tool-envelope.patch ];
